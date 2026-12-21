@@ -251,6 +251,7 @@ function renderAdminSidebar(profile) {
     var headerLogo = sidebar.querySelector('.sidebar-header .logo');
     if (headerLogo) {
         headerLogo.setAttribute('href', dashboardHref);
+        headerLogo.innerHTML = '<img src="/assets/logo.png" alt="Streamline Tech" class="logo-img"><span>Streamline Tech</span>';
     }
 
     var navGroups = [
@@ -278,7 +279,8 @@ function renderAdminSidebar(profile) {
                 { href: '/admin/attendance', icon: 'fa-clipboard-check', text: 'Attendance' },
                 { href: '/admin/aptitude', icon: 'fa-brain', text: 'Aptitude' },
                 { href: '/admin/exams', icon: 'fa-file-pen', text: 'Exams & Results' },
-                { href: '/admin/placements', icon: 'fa-briefcase', text: 'Placements' }
+                { href: '/admin/placements', icon: 'fa-briefcase', text: 'Placements' },
+                { href: '/admin/announcements', icon: 'fa-bullhorn', text: 'Announcements' }
             ]
         },
         {
@@ -299,7 +301,7 @@ function renderAdminSidebar(profile) {
         group.items.forEach(function (item) {
             if (item.adminOnly && role !== 'admin') return;
             var isActive = currentPath === item.href || currentPath === item.href + '.html';
-            html += '<a href="' + item.href + '" class="sidebar-link' + (isActive ? ' active' : '') + '">' +
+            html += '<a href="' + item.href + '" class="sidebar-link' + (isActive ? ' active' : '') + '" title="' + item.text + '">' +
                 '<i class="fa-solid ' + item.icon + '"></i>' +
                 '<span>' + item.text + '</span>' +
                 '</a>';
@@ -412,44 +414,118 @@ function populateDropdown(id, items, placeholder) {
     });
 }
 
-// ---- Dashboard Sidebar / Topbar User Info ----
+// ---- Dashboard Sidebar / Topbar User Info & SaaS Shell Chrome ----
 function updateUserUI() {
     var profile = getProfile();
     if (!profile) return;
 
-    var initials = profile.full_name
-        ? profile.full_name.split(' ').map(function (w) { return w[0]; }).join('').toUpperCase().slice(0, 2)
-        : '?';
+    var fullName = profile.full_name || profile.email || 'User';
+    var role = profile.role || 'student';
+    var initials = fullName
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(function (w) { return w[0]; })
+        .join('')
+        .toUpperCase()
+        .slice(0, 2) || '?';
 
-    var sidebarUser = document.getElementById('sidebarUser');
+    var safeName = fullName.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    var safeRole = String(role).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    var sidebarUser = document.getElementById('sidebarUser') || document.querySelector('.sidebar-footer .sidebar-user');
     if (sidebarUser) {
+        sidebarUser.className = 'sidebar-user';
         sidebarUser.innerHTML =
-            '<div class="sidebar-user">' +
             '<div class="sidebar-user-avatar">' + initials + '</div>' +
             '<div class="sidebar-user-info">' +
-            '<div class="sidebar-user-name">' + (profile.full_name || profile.email) + '</div>' +
-            '<div class="sidebar-user-role">' + profile.role + '</div>' +
-            '</div></div>';
+            '<div class="sidebar-user-name">' + safeName + '</div>' +
+            '<div class="sidebar-user-role">' + safeRole + '</div>' +
+            '</div>';
     }
 
     var topBarUser = document.querySelector('.top-bar-user');
     if (topBarUser) {
         topBarUser.innerHTML =
             '<div class="top-bar-avatar">' + initials + '</div>' +
-            '<span>' + (profile.full_name || profile.email) + '</span>';
+            '<span>' + safeName + '</span>' +
+            '<span class="top-bar-role-pill">' + safeRole + '</span>';
+    }
+
+    enhanceTopBarChrome(role);
+}
+
+function enhanceTopBarChrome(role) {
+    var topBarLeft = document.querySelector('.top-bar-left');
+    var pageTitle = document.querySelector('.top-bar-left .page-title');
+    if (topBarLeft && pageTitle && !topBarLeft.querySelector('.page-title-group')) {
+        var portalLabel = role === 'admin' ? 'Admin ERP' : (role === 'staff' ? 'Staff Portal' : 'Student Portal');
+        var group = document.createElement('div');
+        group.className = 'page-title-group';
+        pageTitle.parentNode.insertBefore(group, pageTitle);
+        group.appendChild(pageTitle);
+
+        var crumb = document.createElement('div');
+        crumb.className = 'page-breadcrumb';
+        crumb.innerHTML = '<span>Streamline Tech</span><i class="fa-solid fa-chevron-right" style="font-size:0.62rem;"></i><span>' +
+            portalLabel + '</span><i class="fa-solid fa-chevron-right" style="font-size:0.62rem;"></i><span>' +
+            (pageTitle.textContent || 'Dashboard') + '</span>';
+        group.appendChild(crumb);
+    }
+
+    var topBarRight = document.querySelector('.top-bar-right');
+    if (topBarRight && !topBarRight.querySelector('.top-bar-bell')) {
+        var bell = document.createElement('button');
+        bell.type = 'button';
+        bell.className = 'top-bar-bell';
+        bell.title = 'Announcements';
+        bell.setAttribute('aria-label', 'View Announcements');
+        bell.innerHTML = '<i class="fa-regular fa-bell"></i><span class="top-bar-bell-dot"></span>';
+
+        bell.addEventListener('click', function () {
+            if (role === 'student') {
+                var annLink = document.querySelector('.sidebar-link[data-section="announcements"]');
+                if (annLink) annLink.click();
+            } else {
+                window.location.href = '/admin/announcements';
+            }
+        });
+
+        topBarRight.insertBefore(bell, topBarRight.firstChild);
+
+        var token = getToken();
+        if (token && typeof fetch === 'function') {
+            fetch(AUTH_ORIGIN + '/api/announcements', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            }).then(function (r) { return r.ok ? r.json() : []; }).then(function (items) {
+                if (Array.isArray(items) && items.length > 0) {
+                    bell.classList.add('has-items');
+                    bell.title = items.length + ' active announcement(s)';
+                }
+            }).catch(function () { /* ignore background indicator failure */ });
+        }
     }
 }
 
 function setupSidebar() {
+    var layout = document.querySelector('.dashboard-layout') || document.body;
     var sidebar = document.querySelector('.sidebar');
     var toggle = document.querySelector('.sidebar-toggle');
     var closeBtn = document.querySelector('.sidebar-close');
     var overlay = document.querySelector('.sidebar-overlay');
 
+    if (layout && window.innerWidth > 768 && localStorage.getItem('st_sidebar_collapsed') === 'true') {
+        layout.classList.add('sidebar-collapsed');
+    }
+
     if (toggle && sidebar) {
         toggle.addEventListener('click', function () {
-            sidebar.classList.add('open');
-            if (overlay) overlay.classList.add('active');
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('open');
+                if (overlay) overlay.classList.add('active');
+            } else if (layout) {
+                var collapsed = layout.classList.toggle('sidebar-collapsed');
+                localStorage.setItem('st_sidebar_collapsed', collapsed ? 'true' : 'false');
+            }
         });
     }
 

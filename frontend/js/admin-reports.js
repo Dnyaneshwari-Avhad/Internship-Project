@@ -107,11 +107,11 @@ function renderCharts(data) {
         data: {
             labels: branchLabels,
             datasets: [
-                { label: 'Students', data: branches.map(function (b) { return b.total_students; }), backgroundColor: '#2563eb', borderRadius: 4 },
-                { label: 'Enquiries', data: branches.map(function (b) { return b.total_enquiries; }), backgroundColor: '#d97706', borderRadius: 4 }
+                { label: 'Students', data: branches.map(function (b) { return b.total_students; }), backgroundColor: '#243B53', borderRadius: 6 },
+                { label: 'Enquiries', data: branches.map(function (b) { return b.total_enquiries; }), backgroundColor: '#5B8DEF', borderRadius: 6 }
             ]
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: '#F0F4F8' }, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
     });
 
     var att = data.attendance_trend || [];
@@ -121,11 +121,11 @@ function renderCharts(data) {
         data: {
             labels: att.map(function (d) { return formatDate(d.date); }),
             datasets: [
-                { label: 'Present', data: att.map(function (d) { return d.present; }), borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.1)', fill: true, tension: 0.3 },
-                { label: 'Absent', data: att.map(function (d) { return d.absent; }), borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.1)', fill: true, tension: 0.3 }
+                { label: 'Present', data: att.map(function (d) { return d.present; }), borderColor: '#3A9D78', backgroundColor: 'rgba(58,157,120,0.12)', fill: true, tension: 0.35 },
+                { label: 'Absent', data: att.map(function (d) { return d.absent; }), borderColor: '#D95D5D', backgroundColor: 'rgba(217,93,93,0.10)', fill: true, tension: 0.35 }
             ]
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: '#F0F4F8' }, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
     });
 
     var pl = data.placement_stats || {};
@@ -136,7 +136,9 @@ function renderCharts(data) {
             labels: ['Applied', 'Shortlisted', 'Selected', 'Rejected'],
             datasets: [{
                 data: [pl.Applied || 0, pl.Shortlisted || 0, pl.Selected || 0, pl.Rejected || 0],
-                backgroundColor: ['#d97706', '#2563eb', '#16a34a', '#dc2626']
+                backgroundColor: ['#E6A23C', '#5B8DEF', '#3A9D78', '#D95D5D'],
+                borderWidth: 2,
+                borderColor: '#FFFFFF'
             }]
         },
         options: { responsive: true, maintainAspectRatio: false }
@@ -148,10 +150,10 @@ function renderCharts(data) {
         data: {
             labels: branchLabels,
             datasets: [
-                { label: 'Collected (₹)', data: branches.map(function (b) { return b.fees_collected; }), backgroundColor: '#16a34a', borderRadius: 4 },
-                { label: 'Pending (₹)', data: branches.map(function (b) { return b.pending_fees; }), backgroundColor: '#dc2626', borderRadius: 4 }
+                { label: 'Collected (₹)', data: branches.map(function (b) { return b.fees_collected; }), backgroundColor: '#3A9D78', borderRadius: 6 },
+                { label: 'Pending (₹)', data: branches.map(function (b) { return b.pending_fees; }), backgroundColor: '#E6A23C', borderRadius: 6 }
             ]
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: '#F0F4F8' } }, x: { grid: { display: false } } } }
     });
 }

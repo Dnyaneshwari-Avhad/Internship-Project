@@ -55,15 +55,15 @@ async function loadAttendanceChart() {
                     {
                         label: 'Present',
                         data: presentData,
-                        backgroundColor: '#16a34a',
-                        borderRadius: 4,
+                        backgroundColor: '#3A9D78',
+                        borderRadius: 6,
                         barPercentage: 0.6
                     },
                     {
                         label: 'Absent',
                         data: absentData,
-                        backgroundColor: '#dc2626',
-                        borderRadius: 4,
+                        backgroundColor: '#D95D5D',
+                        borderRadius: 6,
                         barPercentage: 0.6
                     }
                 ]
@@ -85,13 +85,14 @@ async function loadAttendanceChart() {
                 scales: {
                     x: {
                         grid: { display: false },
-                        ticks: { font: { family: 'Inter', size: 11 } }
+                        ticks: { color: '#8293A5', font: { family: 'Inter', size: 11 } }
                     },
                     y: {
                         beginAtZero: true,
-                        grid: { color: '#f0f2f5' },
+                        grid: { color: '#F0F4F8' },
                         ticks: {
                             stepSize: 1,
+                            color: '#8293A5',
                             font: { family: 'Inter', size: 11 }
                         }
                     }

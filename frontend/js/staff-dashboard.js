@@ -48,8 +48,8 @@ async function loadStaffAttendanceChart() {
             data: {
                 labels: chartData.map(function (d) { return formatDate(d.date); }),
                 datasets: [
-                    { label: 'Present', data: chartData.map(function (d) { return d.present; }), backgroundColor: '#16a34a', borderRadius: 4 },
-                    { label: 'Absent', data: chartData.map(function (d) { return d.absent; }), backgroundColor: '#dc2626', borderRadius: 4 }
+                    { label: 'Present', data: chartData.map(function (d) { return d.present; }), backgroundColor: '#3A9D78', borderRadius: 6 },
+                    { label: 'Absent', data: chartData.map(function (d) { return d.absent; }), backgroundColor: '#D95D5D', borderRadius: 6 }
                 ]
             },
             options: {
