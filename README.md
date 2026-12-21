@@ -1,197 +1,70 @@
-# Streamline Tech – Training & Internship Management Platform
+<div align="center">
 
-A modern, responsive training and internship management platform with an integrated lightweight ERP system for **Streamline Tech**, based in Nashik, Maharashtra, India.
+# 🚀 STREAMLINE TECH
 
-## Tech Stack
+### Training & Internship Management Platform
 
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript
-- **UI & Icons:** Font Awesome 6
-- **Charts:** Chart.js
-- **Backend:** Node.js, Express.js
-- **Database:** Supabase PostgreSQL
-- **Authentication:** Supabase Auth
-- **Security:** Row Level Security (RLS)
+A centralized platform to simplify training institute operations with a modern ERP system.
 
-## Features
+📍 Nashik, Maharashtra, India
 
-### Public Website
-- Responsive multi-page website.
-- Home, About, Courses, Contact and Login pages.
-- Modern navigation and professional UI.
+![Status](https://img.shields.io/badge/Project-Active-success?style=for-the-badge)
+![Frontend](https://img.shields.io/badge/Frontend-Vanilla%20JS-yellow?style=for-the-badge)
+![Backend](https://img.shields.io/badge/Backend-Node.js-green?style=for-the-badge)
+![Database](https://img.shields.io/badge/Database-Supabase-3FCF8E?style=for-the-badge)
 
-### Authentication & Role Management
-- Supabase authentication.
-- Role-based access for Admin, Staff and Students.
-- Protected dashboard routes.
-- Multiple administrator email support.
+</div>
 
-### Admin Dashboard
-- Overview statistics and summary cards.
-- Attendance analytics and charts.
-- Recent student information.
-- Center-wise statistics.
+---
 
-### Branch Management
-- Manage multiple training centers.
-- Add and update branch information.
-- Assign courses, batches and students to centers.
+## ✨ About The Project
 
-### Student Management
-- Add, edit and delete student records.
-- Search and filter students.
-- Manage student profiles and enrollment.
+Streamline Tech is a modern training and internship management platform designed to digitize institute operations through a lightweight ERP system.
 
-### Admission & Enquiry Management
-- Manage student enquiries.
-- Track admission information.
-- Maintain enquiry records.
+It provides dedicated dashboards and management tools for administrators, staff and students.
 
-### Courses & Batches
-- Create and manage courses.
-- Manage batches.
-- Assign courses and batches to centers.
+## 🛠️ Tech Stack
 
-### Attendance Management
-- Mark students present or absent.
-- Track attendance by batch and date.
-- View attendance history and percentages.
+| Technology | Purpose |
+|---|---|
+| HTML5, CSS3, JavaScript | Frontend |
+| Node.js & Express.js | Backend |
+| Supabase PostgreSQL | Database |
+| Supabase Auth | Authentication |
+| Font Awesome 6 | Icons |
+| Chart.js | Data Visualization |
 
-### Aptitude Progress
-- Track total and completed lectures.
-- Monitor remaining lectures.
-- Maintain student progress notes.
+## ⚡ Key Features
 
-### Fees & Payments
-- Manage student fee information.
-- Track payment records.
-- Monitor pending and completed payments.
+| Module | Features |
+|---|---|
+| 🔐 Authentication | Admin, Staff & Student Login |
+| 📊 Dashboard | Statistics & Analytics |
+| 🏢 Branch Management | Multiple Training Centers |
+| 👨‍🎓 Students | Student Records & Management |
+| 📝 Admissions | Enquiries & Admissions |
+| 📚 Academics | Courses & Batches |
+| 📅 Attendance | Attendance Tracking |
+| 📈 Aptitude | Student Progress Tracking |
+| 💰 Finance | Fees & Payments |
+| 📝 Examinations | Exams & Results |
+| 💼 Placements | Placement Management |
+| 👥 Staff | Staff & Attendance Management |
+| 📦 Inventory | Stock Management |
+| 📢 Announcements | Updates & Reports |
 
-### Exams & Results
-- Manage examination information.
-- Maintain student examination results.
+## 🎨 UI & Experience
 
-### Placement Management
-- Manage placement opportunities.
-- Track student placement applications.
+- Modern professional light-theme interface.
+- Clean dashboards and intuitive navigation.
+- Smooth transitions and interactive elements.
+- Fully responsive layouts.
+- Desktop, tablet and mobile support.
 
-### Staff Management
-- Manage staff profiles.
-- Assign staff to training centers.
-- Maintain staff attendance records.
-
-### Inventory Management
-- Maintain inventory records.
-- Track available items and stock information.
-
-### Announcements & Reports
-- Publish student announcements.
-- Display updates on student dashboards.
-- Access administrative reports.
-
-### Student Portal
-- Personal profile.
-- Course, batch and center details.
-- Attendance history.
-- Aptitude progress.
-- Fee information.
-- Examination results.
-- Placement information.
-- Announcements.
-
-## UI/UX Design
-
-- Modern professional light theme.
-- Clean and minimal interface.
-- Consistent colour palette and typography.
-- Responsive dashboards.
-- Professional cards, tables and forms.
-- Smooth hover effects and transitions.
-- Mobile, tablet and desktop compatibility.
-
-## Installation & Setup
+## 🚀 Getting Started
 
 ### 1. Clone Repository
 
 ```bash
 git clone <repository-url>
 cd streamline-tech
-```
-
-### 2. Install Dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure Supabase
-
-1. Create a project on [Supabase](https://supabase.com).
-2. Open the SQL Editor.
-3. Execute the required SQL schema and migration files.
-4. Configure authentication providers.
-5. Ensure database tables and RLS policies are configured.
-
-### 4. Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-SUPABASE_URL=https://your-project-id.supabase.co
-SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-
-PORT=3000
-NODE_ENV=development
-FRONTEND_URL=http://localhost:3000
-
-ADMIN_EMAIL=admin@example.com
-```
-
-For multiple administrators:
-
-```env
-ADMIN_EMAIL=admin1@example.com,admin2@example.com
-```
-
-**Security:** Never expose your Supabase Service Role Key in frontend code or commit your `.env` file to GitHub.
-
-### 5. Start Application
-
-```bash
-npm start
-```
-
-Open:
-
-```text
-http://localhost:3000
-```
-
-## Database & Security
-
-- Supabase PostgreSQL database.
-- Supabase Auth.
-- Role-based access control.
-- Row Level Security policies.
-- Protected application routes.
-- Separate Admin, Staff and Student access.
-
-## Project Objective
-
-The objective of Streamline Tech is to digitize and simplify the daily operations of a training and internship institute through a centralized ERP platform.
-
-It brings student management, academic tracking, attendance, finance, staff management and placement operations together in one system.
-
-## Future Scope
-
-- Advanced analytics and reporting.
-- Automated notifications.
-- Enhanced student performance tracking.
-- Additional administrative tools.
-- Improved placement management.
-
----
-
-**Streamline Tech**  
-Training & Internship Management Platform  
-Nashik, Maharashtra, India
