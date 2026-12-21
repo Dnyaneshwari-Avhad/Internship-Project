@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const supabase = require('../config/supabase');
-const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { authMiddleware, adminOnly, staffOrAdmin } = require('../middleware/auth');
 
 const DEFAULT_COURSES = [
     {
@@ -91,8 +91,8 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-// Create course (admin only)
-router.post('/', authMiddleware, adminOnly, async (req, res) => {
+// Create course (staff or admin)
+router.post('/', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
         const { name, description, duration, technologies, fee } = req.body;
         if (!name) return res.status(400).json({ error: 'Course name is required' });
@@ -110,8 +110,8 @@ router.post('/', authMiddleware, adminOnly, async (req, res) => {
     }
 });
 
-// Update course (admin only)
-router.put('/:id', authMiddleware, adminOnly, async (req, res) => {
+// Update course (staff or admin)
+router.put('/:id', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
         const { name, description, duration, technologies, fee, is_active } = req.body;
 

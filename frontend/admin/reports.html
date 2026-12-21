@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/logo.png">
+    <link rel="apple-touch-icon" href="/assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <title>Reports &amp; Analytics – Streamline Tech ERP</title>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="sidebar" aria-label="Admin Navigation">
+            <div class="sidebar-header">
+                <a href="/admin/dashboard" class="logo">
+                    <img src="/assets/logo.png" alt="Streamline Tech" class="logo-img">
+                    <span>Streamline Tech</span>
+                </a>
+                <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close navigation"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <nav class="sidebar-nav"></nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user" id="sidebarUser">
+                    <div class="sidebar-user-avatar" id="sidebarUserAvatar">A</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" id="sidebarUserName">Admin</div>
+                        <div class="sidebar-user-role" id="sidebarUserRole">Admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open navigation"><i class="fa-solid fa-bars"></i></button>
+                    <h1 class="page-title">Reports &amp; Analytics</h1>
+                </div>
+                <div class="top-bar-right">
+                    <div class="top-bar-user" id="topBarUser">
+                        <div class="top-bar-avatar" id="topBarAvatar">A</div>
+                        <span id="topBarUserName">Admin</span>
+                    </div>
+                    <button type="button" class="logout-btn" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                <!-- Filters -->
+                <section class="card mb-lg">
+                    <div class="flex items-center justify-between" style="flex-wrap:wrap;gap:12px;">
+                        <h3 class="card-title">Filter Reports</h3>
+                        <div class="flex gap-sm items-center" style="flex-wrap:wrap;">
+                            <select id="repFilterBranch" class="filter-select"><option value="">All Branches</option></select>
+                            <input type="date" id="repStartDate" class="filter-select" aria-label="Start Date">
+                            <input type="date" id="repEndDate" class="filter-select" aria-label="End Date">
+                            <button type="button" class="btn btn-primary btn-sm" id="applyReportFilterBtn">Apply Filter</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="resetReportFilterBtn">Reset</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KPIs -->
+                <section class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-users"></i></div><div class="stat-info"><h3 id="repTotalStudents">0</h3><p>Total Students</p></div></div>
+                    <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-inbox"></i></div><div class="stat-info"><h3 id="repTotalEnquiries">0</h3><p>Enquiries (Converted: <span id="repConverted">0</span>)</p></div></div>
+                    <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-indian-rupee-sign"></i></div><div class="stat-info"><h3 id="repFeesCollected">₹0</h3><p>Fees Collected</p></div></div>
+                    <div class="stat-card"><div class="stat-icon red"><i class="fa-solid fa-hourglass-half"></i></div><div class="stat-info"><h3 id="repPendingFees">₹0</h3><p>Pending Fees</p></div></div>
+                    <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-clipboard-check"></i></div><div class="stat-info"><h3 id="repAttendanceRate">0%</h3><p>Attendance Rate</p></div></div>
+                    <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-briefcase"></i></div><div class="stat-info"><h3 id="repSelectedPlacements">0</h3><p>Students Placed</p></div></div>
+                </section>
+
+                <!-- Visual Charts -->
+                <section class="grid grid-2 mb-lg">
+                    <div class="chart-container">
+                        <div class="card-header"><h3 class="card-title">Branch-wise Students &amp; Enquiries</h3></div>
+                        <div class="chart-wrap"><canvas id="branchChart"></canvas></div>
+                    </div>
+                    <div class="chart-container">
+                        <div class="card-header"><h3 class="card-title">Attendance Trend</h3></div>
+                        <div class="chart-wrap"><canvas id="repAttendanceChart"></canvas></div>
+                    </div>
+                </section>
+
+                <section class="grid grid-2 mb-lg">
+                    <div class="chart-container">
+                        <div class="card-header"><h3 class="card-title">Placement Applications Breakdown</h3></div>
+                        <div class="chart-wrap"><canvas id="placementChart"></canvas></div>
+                    </div>
+                    <div class="chart-container">
+                        <div class="card-header"><h3 class="card-title">Branch Fee Collection vs Pending</h3></div>
+                        <div class="chart-wrap"><canvas id="feesChart"></canvas></div>
+                    </div>
+                </section>
+
+                <!-- Branch Comparison Table -->
+                <section class="table-container">
+                    <div class="table-header"><h3>Branch Comparison Summary</h3></div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Branch</th>
+                                    <th>Active / Total Students</th>
+                                    <th>Enquiries</th>
+                                    <th>Fees Collected</th>
+                                    <th>Pending Fees</th>
+                                    <th>Active Staff</th>
+                                </tr>
+                            </thead>
+                            <tbody id="branchReportBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="/js/config.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/admin-reports.js"></script>
+</body>
+</html>

@@ -1,13 +1,17 @@
 const supabase = require('../config/supabase');
 
 /**
- * Returns normalized list of authorized admin emails from ADMIN_EMAIL env var.
- * Supports comma-separated values for future scalability.
+ * Returns normalized list of authorized admin emails from ADMIN_EMAIL / ADMIN_EMAILS env vars.
+ * Supports comma, semicolon, or newline-separated values for multiple admins.
  */
 function getAuthorizedAdminEmails() {
-    return (process.env.ADMIN_EMAIL || '')
-        .split(',')
-        .map(email => email.trim().toLowerCase())
+    const raw = [process.env.ADMIN_EMAIL, process.env.ADMIN_EMAILS]
+        .filter(Boolean)
+        .join(',');
+
+    return raw
+        .split(/[,;\n]+/)
+        .map(email => email.replace(/^["'\s]+|["'\s]+$/g, '').toLowerCase())
         .filter(Boolean);
 }
 
@@ -15,6 +19,39 @@ function isAuthorizedAdminEmail(email) {
     if (!email) return false;
     const authorized = getAuthorizedAdminEmails();
     return authorized.includes(email.trim().toLowerCase());
+}
+
+/**
+ * Authoritatively resolves a user's role from ADMIN_EMAIL allowlist and the database (`profiles` + `staff`).
+ * Admin access is strictly restricted to emails currently listed in ADMIN_EMAIL / ADMIN_EMAILS.
+ */
+async function resolveAuthoritativeRole(email, dbProfileRole) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const normalizedDbRole = String(dbProfileRole || '').trim().toLowerCase();
+
+    if (isAuthorizedAdminEmail(cleanEmail)) {
+        return 'admin';
+    }
+
+    if (normalizedDbRole === 'staff') {
+        return 'staff';
+    }
+
+    // Check if an active staff record exists for this email in the `staff` table
+    if (cleanEmail) {
+        const { data: staffRow } = await supabase
+            .from('staff')
+            .select('id, status')
+            .eq('email', cleanEmail)
+            .eq('status', 'active')
+            .maybeSingle();
+
+        if (staffRow) {
+            return 'staff';
+        }
+    }
+
+    return 'student';
 }
 
 async function authMiddleware(req, res, next) {
@@ -35,19 +72,35 @@ async function authMiddleware(req, res, next) {
             .from('profiles')
             .select('*')
             .eq('id', user.id)
-            .single();
+            .maybeSingle();
 
-        if (profileError || !profile) {
+        let resolvedProfile = profile;
+        if (!resolvedProfile && user.email) {
+            const { data: byEmail } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('email', user.email.trim().toLowerCase())
+                .maybeSingle();
+            resolvedProfile = byEmail;
+        }
+
+        if (profileError && !resolvedProfile) {
             return res.status(401).json({ error: 'User profile not found' });
         }
 
-        // Enforce admin restriction: only emails in ADMIN_EMAIL may hold admin role
-        const effectiveRole = isAuthorizedAdminEmail(user.email) ? 'admin' : 'student';
+        if (!resolvedProfile) {
+            return res.status(401).json({ error: 'User profile not found' });
+        }
+
+        const effectiveRole = await resolveAuthoritativeRole(
+            user.email || resolvedProfile.email,
+            resolvedProfile.role
+        );
 
         req.user = {
             ...user,
             profile: {
-                ...profile,
+                ...resolvedProfile,
                 role: effectiveRole
             }
         };
@@ -59,18 +112,25 @@ async function authMiddleware(req, res, next) {
 }
 
 function adminOnly(req, res, next) {
-    if (
-        !req.user ||
-        req.user.profile.role !== 'admin' ||
-        !isAuthorizedAdminEmail(req.user.email)
-    ) {
+    if (!req.user || !req.user.profile || req.user.profile.role !== 'admin') {
         return res.status(403).json({ error: 'Admin access denied. Unauthorized account.' });
     }
     next();
 }
 
+function staffOrAdmin(req, res, next) {
+    if (
+        !req.user ||
+        !req.user.profile ||
+        (req.user.profile.role !== 'admin' && req.user.profile.role !== 'staff')
+    ) {
+        return res.status(403).json({ error: 'Staff or Admin access required.' });
+    }
+    next();
+}
+
 function studentOnly(req, res, next) {
-    if (!req.user || req.user.profile.role !== 'student') {
+    if (!req.user || !req.user.profile || req.user.profile.role !== 'student') {
         return res.status(403).json({ error: 'Student access required' });
     }
     next();
@@ -79,7 +139,9 @@ function studentOnly(req, res, next) {
 module.exports = {
     authMiddleware,
     adminOnly,
+    staffOrAdmin,
     studentOnly,
     getAuthorizedAdminEmails,
-    isAuthorizedAdminEmail
+    isAuthorizedAdminEmail,
+    resolveAuthoritativeRole
 };

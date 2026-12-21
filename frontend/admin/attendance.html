@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -198,48 +198,6 @@
 
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-    <script>
-        (function () {
-            const getMeta = (name) => {
-                const el = document.querySelector('meta[name="' + name + '"]');
-                return el ? el.getAttribute('content') || '' : '';
-            };
-
-            const env = (typeof window !== 'undefined' && window.__ENV__) ? window.__ENV__ : {};
-            window.APP_CONFIG = Object.freeze({
-                SUPABASE_URL: env.SUPABASE_URL || getMeta('supabase-url'),
-                SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || getMeta('supabase-anon-key')
-            });
-
-            const dateInput = document.getElementById('attendanceDate');
-            if (dateInput && !dateInput.value) {
-                const now = new Date();
-                const yyyy = now.getFullYear();
-                const mm = String(now.getMonth() + 1).padStart(2, '0');
-                const dd = String(now.getDate()).padStart(2, '0');
-                dateInput.value = yyyy + '-' + mm + '-' + dd;
-            }
-
-            const sidebar = document.getElementById('sidebar');
-            const sidebarOverlay = document.getElementById('sidebarOverlay');
-            const sidebarToggle = document.getElementById('sidebarToggle');
-            const sidebarClose = document.getElementById('sidebarClose');
-
-            const closeSidebar = () => {
-                if (sidebar) sidebar.classList.remove('open');
-                if (sidebarOverlay) sidebarOverlay.classList.remove('active');
-            };
-
-            if (sidebarToggle && sidebar) {
-                sidebarToggle.addEventListener('click', () => {
-                    sidebar.classList.add('open');
-                    if (sidebarOverlay) sidebarOverlay.classList.add('active');
-                });
-            }
-            if (sidebarClose) sidebarClose.addEventListener('click', closeSidebar);
-            if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
-        })();
-    </script>
     <script src="/js/config.js"></script>
     <script src="/js/main.js"></script>
     <script src="/js/auth.js"></script>

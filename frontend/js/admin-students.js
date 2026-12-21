@@ -7,10 +7,12 @@ var studentsData = [];
 var coursesData = [];
 var batchesData = [];
 var centersData = [];
+var currentUserRole = 'admin';
 
 document.addEventListener('DOMContentLoaded', async function () {
-    var user = await protectRoute('admin');
+    var user = await protectRoute(['admin', 'staff']);
     if (!user) return;
+    currentUserRole = user.profile.role;
 
     await loadDropdowns();
     await loadStudents();
@@ -92,32 +94,34 @@ function renderStudents() {
 
     tbody.innerHTML = studentsData.map(function (s) {
         var statusClass = s.status === 'active' ? 'badge-success' : (s.status === 'completed' ? 'badge-primary' : 'badge-warning');
+        var deleteBtnHtml = currentUserRole === 'admin'
+            ? '<button class="btn btn-sm btn-danger" onclick="confirmDelete(\'' + s.id + '\', \'' + escapeHtml(s.full_name).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-trash"></i></button>'
+            : '';
+
         return '<tr>' +
-            '<td><strong>' + s.full_name + '</strong></td>' +
-            '<td>' + s.email + '</td>' +
-            '<td>' + (s.phone || '—') + '</td>' +
-            '<td>' + (s.college_name || '—') + '</td>' +
-            '<td>' + (s.courses ? s.courses.name : '—') + '</td>' +
-            '<td>' + (s.batches ? s.batches.name : '—') + '</td>' +
-            '<td>' + (s.training_centers ? s.training_centers.name : '—') + '</td>' +
-            '<td><span class="badge ' + statusClass + '">' + s.status + '</span></td>' +
+            '<td><strong>' + escapeHtml(s.full_name) + '</strong></td>' +
+            '<td>' + escapeHtml(s.email) + '</td>' +
+            '<td>' + escapeHtml(s.phone || '—') + '</td>' +
+            '<td>' + escapeHtml(s.college_name || '—') + '</td>' +
+            '<td>' + escapeHtml(s.courses ? s.courses.name : '—') + '</td>' +
+            '<td>' + escapeHtml(s.batches ? s.batches.name : '—') + '</td>' +
+            '<td>' + escapeHtml(s.training_centers ? s.training_centers.name : '—') + '</td>' +
+            '<td><span class="badge ' + statusClass + '">' + escapeHtml(s.status || 'active') + '</span></td>' +
             '<td>' +
             '<div class="flex gap-sm">' +
-            '<button class="btn btn-sm btn-secondary" onclick="editStudent(\'' + s.id + '\')"><i class="fa-solid fa-pen"></i></button>' +
-            '<button class="btn btn-sm btn-danger" onclick="confirmDelete(\'' + s.id + '\', \'' + s.full_name.replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-trash"></i></button>' +
+            '<button class="btn btn-sm btn-secondary" onclick="editStudent(\'' + s.id + '\')" title="Edit"><i class="fa-solid fa-pen"></i></button>' +
+            deleteBtnHtml +
             '</div></td></tr>';
     }).join('');
 }
 
 // ---- Event Listeners ----
 function setupEventListeners() {
-    // Add student button
     var addBtn = document.getElementById('addStudentBtn');
     if (addBtn) {
         addBtn.addEventListener('click', function () { openStudentModal(); });
     }
 
-    // Search
     var searchInput = document.getElementById('studentSearch');
     if (searchInput) {
         var debounceTimer;
@@ -127,13 +131,11 @@ function setupEventListeners() {
         });
     }
 
-    // Filters
     ['filterCourse', 'filterBatch', 'filterCenter', 'filterStatus'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.addEventListener('change', loadStudents);
     });
 
-    // Student form submit
     var studentForm = document.getElementById('studentForm');
     if (studentForm) {
         studentForm.addEventListener('submit', async function (e) {
@@ -142,12 +144,16 @@ function setupEventListeners() {
         });
     }
 
-    // Modal close buttons
-    document.querySelectorAll('.modal-close, [data-dismiss="modal"]').forEach(function (btn) {
+    // Modal close & cancel buttons (including HTML IDs cancelStudentModal & cancelDeleteModal)
+    document.querySelectorAll('.modal-close, [data-dismiss="modal"], #cancelStudentModal, #cancelDeleteModal').forEach(function (btn) {
         btn.addEventListener('click', closeAllModals);
     });
 
-    // Close modal on overlay click
+    var confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener('click', deleteStudent);
+    }
+
     document.querySelectorAll('.modal-overlay').forEach(function (overlay) {
         overlay.addEventListener('click', function (e) {
             if (e.target === overlay) closeAllModals();
@@ -179,6 +185,8 @@ function openStudentModal(student) {
         document.getElementById('studentBatch').value = student.batch_id || '';
         document.getElementById('studentCenter').value = student.center_id || '';
         form.querySelector('[name="joining_date"]').value = student.joining_date || '';
+        var statusEl = document.getElementById('studentStatus');
+        if (statusEl) statusEl.value = student.status || 'active';
     } else {
         title.textContent = 'Add Student';
         submitBtn.textContent = 'Add Student';
@@ -203,6 +211,7 @@ function editStudent(id) {
 async function saveStudent() {
     var form = document.getElementById('studentForm');
     var id = document.getElementById('studentId').value;
+    var statusEl = document.getElementById('studentStatus');
 
     var body = {
         full_name: form.querySelector('[name="full_name"]').value.trim(),
@@ -212,7 +221,8 @@ async function saveStudent() {
         course_id: document.getElementById('studentCourse').value || null,
         batch_id: document.getElementById('studentBatch').value || null,
         center_id: document.getElementById('studentCenter').value || null,
-        joining_date: form.querySelector('[name="joining_date"]').value || null
+        joining_date: form.querySelector('[name="joining_date"]').value || null,
+        status: statusEl ? statusEl.value : 'active'
     };
 
     if (!body.full_name || !body.email) {
@@ -264,5 +274,6 @@ async function deleteStudent() {
     }
 }
 
-// Make deleteStudent available globally
+window.editStudent = editStudent;
+window.confirmDelete = confirmDelete;
 window.deleteStudent = deleteStudent;

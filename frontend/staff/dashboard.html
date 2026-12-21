@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/logo.png">
+    <link rel="apple-touch-icon" href="/assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <title>Staff Dashboard – Streamline Tech ERP</title>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar" aria-label="Staff Navigation">
+            <div class="sidebar-header">
+                <a href="/staff/dashboard" class="logo">
+                    <img src="/assets/logo.png" alt="Streamline Tech" class="logo-img">
+                    <span>Streamline Tech</span>
+                </a>
+                <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close navigation">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav"></nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user" id="sidebarUser">
+                    <div class="sidebar-user-avatar" id="sidebarUserAvatar">S</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" id="sidebarUserName">Staff</div>
+                        <div class="sidebar-user-role" id="sidebarUserRole">Staff</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open navigation">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">Staff Dashboard</h1>
+                </div>
+
+                <div class="top-bar-right">
+                    <div class="top-bar-user" id="topBarUser">
+                        <div class="top-bar-avatar" id="topBarAvatar">S</div>
+                        <span id="topBarUserName">Staff</span>
+                    </div>
+                    <button type="button" class="logout-btn" id="logoutBtn">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                <div class="card mb-lg">
+                    <div class="card-header">
+                        <div>
+                            <h2 style="font-size:1.25rem;margin-bottom:4px;">Welcome, <span id="staffWelcomeName">Staff Member</span></h2>
+                            <p style="margin:0;font-size:0.9rem;">Manage daily operations, enquiries, attendance, fees, exams, and placements.</p>
+                        </div>
+                        <span class="badge badge-primary">Staff Portal</span>
+                    </div>
+                </div>
+
+                <!-- Key Stats -->
+                <section class="stats-grid" aria-label="Staff Operational Statistics">
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-info"><h3 id="staffTotalStudents">0</h3><p>Active Students</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange"><i class="fa-solid fa-layer-group"></i></div>
+                        <div class="stat-info"><h3 id="staffTotalBatches">0</h3><p>Active Batches</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-clipboard-check"></i></div>
+                        <div class="stat-info"><h3 id="staffTodayAttendance">0</h3><p>Today's Present</p></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fa-solid fa-inbox"></i></div>
+                        <div class="stat-info"><h3 id="staffNewEnquiries">0</h3><p>New Enquiries</p></div>
+                    </div>
+                </section>
+
+                <!-- Quick Actions & Chart -->
+                <section class="dashboard-grid">
+                    <div class="chart-container">
+                        <div class="card-header">
+                            <h2 class="card-title">Attendance Overview (Last 7 Days)</h2>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="staffAttendanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Quick Actions</h2>
+                        </div>
+                        <div class="flex flex-col gap-sm">
+                            <a href="/admin/attendance" class="btn btn-primary" style="justify-content:flex-start;"><i class="fa-solid fa-clipboard-check"></i> Mark Daily Attendance</a>
+                            <a href="/admin/enquiries" class="btn btn-secondary" style="justify-content:flex-start;"><i class="fa-solid fa-inbox"></i> Manage Enquiries</a>
+                            <a href="/admin/fees" class="btn btn-secondary" style="justify-content:flex-start;"><i class="fa-solid fa-indian-rupee-sign"></i> Collect Fees &amp; Receipts</a>
+                            <a href="/admin/exams" class="btn btn-secondary" style="justify-content:flex-start;"><i class="fa-solid fa-file-pen"></i> Enter Exam Marks</a>
+                            <a href="/admin/placements" class="btn btn-secondary" style="justify-content:flex-start;"><i class="fa-solid fa-briefcase"></i> Placement Applications</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent Enquiries -->
+                <section class="table-container mt-lg">
+                    <div class="table-header">
+                        <h3>Recent Enquiries</h3>
+                        <a href="/admin/enquiries" class="btn btn-secondary btn-sm">View All</a>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Branch</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffRecentEnquiries">
+                                <tr><td colspan="5" class="table-empty">Loading enquiries...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="/js/config.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/staff-dashboard.js"></script>
+</body>
+</html>

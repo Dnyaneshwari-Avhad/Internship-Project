@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -219,20 +219,6 @@
 
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-    <script>
-        (function () {
-            const getMeta = (name) => {
-                const el = document.querySelector('meta[name="' + name + '"]');
-                return el ? el.getAttribute('content') || '' : '';
-            };
-
-            const env = (typeof window !== 'undefined' && window.__ENV__) ? window.__ENV__ : {};
-            window.APP_CONFIG = Object.freeze({
-                SUPABASE_URL: env.SUPABASE_URL || getMeta('supabase-url'),
-                SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || getMeta('supabase-anon-key')
-            });
-        })();
-    </script>
     <script src="/js/config.js"></script>
     <script src="/js/main.js"></script>
     <script src="/js/auth.js"></script>

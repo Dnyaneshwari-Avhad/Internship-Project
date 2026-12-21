@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/logo.png">
+    <link rel="apple-touch-icon" href="/assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <title>Enquiries &amp; Admissions – Streamline Tech ERP</title>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="sidebar" aria-label="Admin Navigation">
+            <div class="sidebar-header">
+                <a href="/admin/dashboard" class="logo">
+                    <img src="/assets/logo.png" alt="Streamline Tech" class="logo-img">
+                    <span>Streamline Tech</span>
+                </a>
+                <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close navigation"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <nav class="sidebar-nav"></nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user" id="sidebarUser">
+                    <div class="sidebar-user-avatar" id="sidebarUserAvatar">A</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" id="sidebarUserName">Admin</div>
+                        <div class="sidebar-user-role" id="sidebarUserRole">Admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open navigation"><i class="fa-solid fa-bars"></i></button>
+                    <h1 class="page-title">Admission &amp; Enquiries</h1>
+                </div>
+                <div class="top-bar-right">
+                    <div class="top-bar-user" id="topBarUser">
+                        <div class="top-bar-avatar" id="topBarAvatar">A</div>
+                        <span id="topBarUserName">Admin</span>
+                    </div>
+                    <button type="button" class="logout-btn" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-inbox"></i></div><div class="stat-info"><h3 id="enqTotalCount">0</h3><p>Total Enquiries</p></div></div>
+                    <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-sparkles"></i></div><div class="stat-info"><h3 id="enqNewCount">0</h3><p>New Leads</p></div></div>
+                    <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-phone-volume"></i></div><div class="stat-info"><h3 id="enqInterestedCount">0</h3><p>Interested</p></div></div>
+                    <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-user-check"></i></div><div class="stat-info"><h3 id="enqConvertedCount">0</h3><p>Converted</p></div></div>
+                </div>
+
+                <section class="table-container">
+                    <div class="table-header">
+                        <h3>Enquiry Pipeline</h3>
+                        <div class="table-actions" style="flex-wrap:wrap;">
+                            <div class="search-bar">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="search" id="enqSearch" placeholder="Search name, email, phone...">
+                            </div>
+                            <select id="enqFilterBranch" class="filter-select"><option value="">All Branches</option></select>
+                            <select id="enqFilterStatus" class="filter-select">
+                                <option value="">All Status</option>
+                                <option value="New">New</option>
+                                <option value="Contacted">Contacted</option>
+                                <option value="Interested">Interested</option>
+                                <option value="Converted">Converted</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                            <button type="button" class="btn btn-primary" id="addEnquiryBtn">
+                                <i class="fa-solid fa-plus"></i><span>Add Enquiry</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Branch</th>
+                                    <th>Course</th>
+                                    <th>Message</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="enquiriesTableBody">
+                                <tr><td colspan="8" class="table-empty">Loading enquiries...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Enquiry Modal -->
+    <div class="modal-overlay" id="enquiryModal" role="dialog" aria-modal="true">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="enquiryModalTitle">Add Walk-in Enquiry</h3>
+                <button type="button" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="enquiryForm">
+                <div class="modal-body">
+                    <input type="hidden" id="enquiryId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="enqName">Full Name *</label>
+                            <input type="text" id="enqName" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="enqEmail">Email *</label>
+                            <input type="email" id="enqEmail" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="enqPhone">Phone</label>
+                            <input type="tel" id="enqPhone" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="enqStatus">Status</label>
+                            <select id="enqStatus" class="form-select">
+                                <option value="New">New</option>
+                                <option value="Contacted">Contacted</option>
+                                <option value="Interested">Interested</option>
+                                <option value="Converted">Converted</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="enqCenter">Preferred Branch</label>
+                            <select id="enqCenter" class="form-select"><option value="">Select Branch</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="enqCourse">Interested Course</label>
+                            <select id="enqCourse" class="form-select"><option value="">Select Course</option></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="enqMessage">Message / Query</label>
+                        <textarea id="enqMessage" class="form-textarea" style="min-height:70px;"></textarea>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="enqNotes">Counselor Notes</label>
+                        <textarea id="enqNotes" class="form-textarea" style="min-height:70px;" placeholder="Follow-up notes..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Enquiry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Convert to Student Modal -->
+    <div class="modal-overlay" id="convertModal" role="dialog" aria-modal="true">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Convert Enquiry to Student</h3>
+                <button type="button" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="convertForm">
+                <div class="modal-body">
+                    <input type="hidden" id="convertEnquiryId">
+                    <p class="mb-md">Converting <strong id="convertStudentName"></strong> into an enrolled student.</p>
+                    <div class="form-group">
+                        <label class="form-label" for="convertCenter">Branch</label>
+                        <select id="convertCenter" class="form-select" required><option value="">Select Branch</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="convertCourse">Course</label>
+                        <select id="convertCourse" class="form-select" required><option value="">Select Course</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="convertBatch">Assign Batch (Optional)</label>
+                        <select id="convertBatch" class="form-select"><option value="">Select Batch</option></select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="convertCollege">College Name</label>
+                        <input type="text" id="convertCollege" class="form-input" placeholder="College name">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-user-plus"></i> Convert &amp; Enroll</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="/js/config.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/admin-enquiries.js"></script>
+</body>
+</html>

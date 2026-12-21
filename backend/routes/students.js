@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const supabase = require('../config/supabase');
-const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { authMiddleware, adminOnly, staffOrAdmin } = require('../middleware/auth');
 
 // Get all students (with optional filters)
 router.get('/', authMiddleware, async (req, res) => {
@@ -64,10 +64,10 @@ router.get('/:id', authMiddleware, async (req, res) => {
     }
 });
 
-// Create student (admin only)
-router.post('/', authMiddleware, adminOnly, async (req, res) => {
+// Create student (staff or admin)
+router.post('/', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
-        const { full_name, email, phone, college_name, course_id, batch_id, center_id, joining_date } = req.body;
+        const { full_name, email, phone, college_name, branch, academic_year, date_of_birth, course_id, batch_id, center_id, joining_date, status } = req.body;
 
         if (!full_name || !email) {
             return res.status(400).json({ error: 'Full name and email are required' });
@@ -77,12 +77,16 @@ router.post('/', authMiddleware, adminOnly, async (req, res) => {
             .from('students')
             .insert({
                 full_name,
-                email,
-                phone,
-                college_name,
+                email: email.trim().toLowerCase(),
+                phone: phone || null,
+                college_name: college_name || null,
+                branch: branch || null,
+                academic_year: academic_year || null,
+                date_of_birth: date_of_birth || null,
                 course_id: course_id || null,
                 batch_id: batch_id || null,
                 center_id: center_id || null,
+                status: status || 'active',
                 joining_date: joining_date || new Date().toISOString().split('T')[0]
             })
             .select()
@@ -104,10 +108,10 @@ router.post('/', authMiddleware, adminOnly, async (req, res) => {
     }
 });
 
-// Update student (admin only)
-router.put('/:id', authMiddleware, adminOnly, async (req, res) => {
+// Update student (staff or admin)
+router.put('/:id', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
-        const { full_name, email, phone, college_name, course_id, batch_id, center_id, status, joining_date } = req.body;
+        const { full_name, email, phone, college_name, branch, academic_year, date_of_birth, course_id, batch_id, center_id, status, joining_date } = req.body;
 
         const { data, error } = await supabase
             .from('students')
@@ -116,11 +120,14 @@ router.put('/:id', authMiddleware, adminOnly, async (req, res) => {
                 email,
                 phone,
                 college_name,
+                branch,
+                academic_year,
+                date_of_birth: date_of_birth || null,
                 course_id: course_id || null,
                 batch_id: batch_id || null,
                 center_id: center_id || null,
-                status,
-                joining_date,
+                status: status || 'active',
+                joining_date: joining_date || null,
                 updated_at: new Date().toISOString()
             })
             .eq('id', req.params.id)

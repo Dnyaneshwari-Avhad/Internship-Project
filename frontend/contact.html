@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -121,6 +121,22 @@
                                 </div>
                             </div>
 
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="enquiryCenter" class="form-label">Preferred Branch</label>
+                                    <select id="enquiryCenter" name="center_id" class="form-select">
+                                        <option value="">Select Branch (Optional)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="enquiryCourse" class="form-label">Interested Course</label>
+                                    <select id="enquiryCourse" name="course_id" class="form-select">
+                                        <option value="">Select Course (Optional)</option>
+                                    </select>
+                                </div>
+                            </div>
+
                             <div class="form-group">
                                 <label for="message" class="form-label">Message <span class="text-danger">*</span></label>
                                 <textarea
@@ -240,8 +256,34 @@
             const emailInput = document.getElementById('email');
             const phoneInput = document.getElementById('phone');
             const subjectInput = document.getElementById('subject');
+            const centerSelect = document.getElementById('enquiryCenter');
+            const courseSelect = document.getElementById('enquiryCourse');
             const messageInput = document.getElementById('message');
+            const submitBtn = document.getElementById('submitBtn');
             const statusBox = document.getElementById('contactFormStatus');
+
+            // Load branches and courses for enquiry dropdowns
+            Promise.all([
+                fetch(API_BASE + '/centers').then(r => r.ok ? r.json() : []).catch(() => []),
+                fetch(API_BASE + '/courses').then(r => r.ok ? r.json() : []).catch(() => [])
+            ]).then(function ([centers, courses]) {
+                if (centerSelect && Array.isArray(centers)) {
+                    centers.forEach(function (c) {
+                        const opt = document.createElement('option');
+                        opt.value = c.id;
+                        opt.textContent = c.name;
+                        centerSelect.appendChild(opt);
+                    });
+                }
+                if (courseSelect && Array.isArray(courses)) {
+                    courses.forEach(function (c) {
+                        const opt = document.createElement('option');
+                        opt.value = c.id;
+                        opt.textContent = c.name;
+                        courseSelect.appendChild(opt);
+                    });
+                }
+            });
 
             const courseMap = {
                 'full-stack-web-development': 'Inquiry: Full Stack Web Development',
@@ -310,13 +352,16 @@
                 });
             });
 
-            form.addEventListener('submit', function (event) {
+            form.addEventListener('submit', async function (event) {
                 event.preventDefault();
                 hideStatus();
 
                 const name = nameInput.value.trim();
                 const email = emailInput.value.trim();
                 const phone = phoneInput.value.trim();
+                const subject = subjectInput ? subjectInput.value.trim() : '';
+                const center_id = centerSelect ? centerSelect.value || null : null;
+                const course_id = courseSelect ? courseSelect.value || null : null;
                 const message = messageInput.value.trim();
 
                 let isValid = true;
@@ -360,8 +405,27 @@
                     return;
                 }
 
-                showStatus('success', 'Thank you for reaching out! Your inquiry has been received and our team will contact you shortly.');
-                form.reset();
+                if (submitBtn) submitBtn.disabled = true;
+                try {
+                    await apiRequest('/enquiries', {
+                        method: 'POST',
+                        body: {
+                            full_name: name,
+                            email: email,
+                            phone: phone || null,
+                            subject: subject || null,
+                            center_id: center_id,
+                            course_id: course_id,
+                            message: message
+                        }
+                    });
+                    showStatus('success', 'Thank you for reaching out! Your enquiry has been saved and our team will contact you shortly.');
+                    form.reset();
+                } catch (err) {
+                    showStatus('error', err.message || 'Failed to submit enquiry. Please try again.');
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
             });
         })();
     </script>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -28,8 +28,29 @@
             </div>
 
             <div class="auth-body">
+                <!-- Role Selector -->
+                <div class="role-selector" id="roleSelector" role="radiogroup" aria-label="Select login role">
+                    <button type="button" class="role-btn active" data-role="student" aria-checked="true">
+                        <i class="fa-solid fa-user-graduate"></i>
+                        <span>Student</span>
+                    </button>
+                    <button type="button" class="role-btn" data-role="staff" aria-checked="false">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <span>Staff</span>
+                    </button>
+                    <button type="button" class="role-btn" data-role="admin" aria-checked="false">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Admin</span>
+                    </button>
+                </div>
+
+                <div class="role-notice" id="roleNotice">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span id="roleNoticeText">Admin and Staff accounts are managed by the institute. Public signup is for students only.</span>
+                </div>
+
                 <!-- Mode Switcher -->
-                <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+                <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Authentication mode">
                     <button type="button" class="auth-tab active" id="tabSignIn" data-mode="signin" role="tab" aria-selected="true">
                         Sign In
                     </button>

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const supabase = require('../config/supabase');
-const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { authMiddleware, adminOnly, staffOrAdmin } = require('../middleware/auth');
 
 // Get all announcements
 router.get('/', authMiddleware, async (req, res) => {
@@ -22,8 +22,8 @@ router.get('/', authMiddleware, async (req, res) => {
     }
 });
 
-// Create announcement (admin only)
-router.post('/', authMiddleware, adminOnly, async (req, res) => {
+// Create announcement (staff or admin)
+router.post('/', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
         const { title, content, target, target_batch_id, center_id } = req.body;
         if (!title || !content) {
@@ -50,8 +50,8 @@ router.post('/', authMiddleware, adminOnly, async (req, res) => {
     }
 });
 
-// Update announcement (admin only)
-router.put('/:id', authMiddleware, adminOnly, async (req, res) => {
+// Update announcement (staff or admin)
+router.put('/:id', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
         const { title, content, target, target_batch_id, center_id, is_active } = req.body;
 

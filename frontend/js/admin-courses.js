@@ -4,10 +4,12 @@
    ============================================ */
 
 var adminCoursesData = [];
+var courseUserRole = 'admin';
 
 document.addEventListener('DOMContentLoaded', async function () {
-    var user = await protectRoute('admin');
+    var user = await protectRoute(['admin', 'staff']);
     if (!user) return;
+    courseUserRole = user.profile.role;
 
     await loadAdminCourses();
     setupCourseEvents();
@@ -37,14 +39,18 @@ function renderCoursesTable() {
             ? '<span class="badge badge-success">Active</span>'
             : '<span class="badge badge-warning">Inactive</span>';
 
+        var deleteBtn = courseUserRole === 'admin'
+            ? '<button class="btn btn-sm btn-danger" onclick="deleteCourse(\'' + c.id + '\')"><i class="fa-solid fa-trash"></i></button>'
+            : '';
+
         return '<tr>' +
-            '<td><strong>' + c.name + '</strong></td>' +
-            '<td>' + (c.duration || '—') + '</td>' +
-            '<td>' + (c.technologies || '—') + '</td>' +
+            '<td><strong>' + escapeHtml(c.name) + '</strong></td>' +
+            '<td>' + escapeHtml(c.duration || '—') + '</td>' +
+            '<td>' + escapeHtml(c.technologies || '—') + '</td>' +
             '<td>' + statusBadge + '</td>' +
             '<td><div class="flex gap-sm">' +
             '<button class="btn btn-sm btn-secondary" onclick="editCourse(\'' + c.id + '\')"><i class="fa-solid fa-pen"></i></button>' +
-            '<button class="btn btn-sm btn-danger" onclick="deleteCourse(\'' + c.id + '\')"><i class="fa-solid fa-trash"></i></button>' +
+            deleteBtn +
             '</div></td></tr>';
     }).join('');
 }

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const supabase = require('../config/supabase');
-const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { authMiddleware, staffOrAdmin } = require('../middleware/auth');
 
 // Get attendance records (with filters)
 router.get('/', authMiddleware, async (req, res) => {
@@ -85,7 +85,7 @@ router.get('/summary/:studentId', authMiddleware, async (req, res) => {
 });
 
 // Mark attendance (admin only)
-router.post('/', authMiddleware, adminOnly, async (req, res) => {
+router.post('/', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
         const { records } = req.body; // Array of { student_id, batch_id, date, status }
         if (!records || !Array.isArray(records) || records.length === 0) {
@@ -114,7 +114,7 @@ router.post('/', authMiddleware, adminOnly, async (req, res) => {
 });
 
 // Get students for attendance (by batch)
-router.get('/batch/:batchId/students', authMiddleware, adminOnly, async (req, res) => {
+router.get('/batch/:batchId/students', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
         const { date } = req.query;
         const targetDate = date || new Date().toISOString().split('T')[0];

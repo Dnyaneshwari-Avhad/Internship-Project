@@ -78,26 +78,44 @@ async function getSupabaseClient() {
     }
 }
 
-// ---- Redirect Helper based on Role & Profile Completion ----
+// ---- Redirect Helper based strictly on Database Role & Profile Completion ----
 function redirectAfterAuth(data) {
-    var role = data && data.profile ? data.profile.role : 'student';
-    if (role === 'admin') {
+    var rawRole = data && data.profile && data.profile.role
+        ? String(data.profile.role).trim().toLowerCase()
+        : '';
+
+    if (rawRole === 'admin') {
         window.location.href = '/admin/dashboard';
         return;
     }
-    if (data && data.needsProfileCompletion) {
-        window.location.href = '/complete-profile';
+    if (rawRole === 'staff') {
+        window.location.href = '/staff/dashboard';
         return;
     }
-    window.location.href = '/student/dashboard';
+    if (rawRole === 'student') {
+        if (data && data.needsProfileCompletion) {
+            window.location.href = '/complete-profile';
+            return;
+        }
+        window.location.href = '/student/dashboard';
+        return;
+    }
+
+    // Never hardcode student dashboard as fallback for missing/invalid roles
+    clearSession();
+    showAuthError('Unable to determine your account role. Please contact the administrator.');
 }
 
 // ---- Email & Password Login ----
-async function login(email, password, remember) {
+async function login(email, password, remember, expectedRole) {
     var response = await fetch(AUTH_API + '/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, password: password })
+        body: JSON.stringify({
+            email: email,
+            password: password,
+            expected_role: expectedRole || null
+        })
     });
 
     var data = await response.json();
@@ -165,31 +183,130 @@ async function protectRoute(requiredRole) {
         return null;
     }
 
-    // Enforce strict role access
-    if (requiredRole && verified.profile.role !== requiredRole) {
-        if (verified.profile.role === 'admin') {
+    var allowedRoles = Array.isArray(requiredRole)
+        ? requiredRole.map(function (r) { return String(r).trim().toLowerCase(); })
+        : (requiredRole ? [String(requiredRole).trim().toLowerCase()] : null);
+
+    var userRole = verified && verified.profile && verified.profile.role
+        ? String(verified.profile.role).trim().toLowerCase()
+        : '';
+
+    // Enforce strict role access based on database role
+    if (allowedRoles && allowedRoles.indexOf(userRole) === -1) {
+        if (userRole === 'admin') {
             window.location.href = '/admin/dashboard';
-        } else if (verified.needsProfileCompletion) {
-            window.location.href = '/complete-profile';
+        } else if (userRole === 'staff') {
+            window.location.href = '/staff/dashboard';
+        } else if (userRole === 'student') {
+            window.location.href = verified.needsProfileCompletion
+                ? '/complete-profile'
+                : '/student/dashboard';
         } else {
-            window.location.href = '/student/dashboard';
+            clearSession();
+            window.location.href = '/login';
         }
         return null;
     }
 
     // Redirect incomplete student profiles to /complete-profile
     var isCompleteProfilePage = window.location.pathname.indexOf('complete-profile') !== -1;
-    if (verified.profile.role === 'student' && verified.needsProfileCompletion && !isCompleteProfilePage) {
+    if (userRole === 'student' && verified.needsProfileCompletion && !isCompleteProfilePage) {
         window.location.href = '/complete-profile';
         return null;
     }
 
-    if (verified.profile.role === 'student' && !verified.needsProfileCompletion && isCompleteProfilePage) {
+    if (userRole === 'student' && !verified.needsProfileCompletion && isCompleteProfilePage) {
         window.location.href = '/student/dashboard';
         return null;
     }
 
+    // Render unified ERP sidebar & apply role visibility
+    renderAdminSidebar(verified.profile);
+    applyRoleVisibility(userRole);
+    updateUserUI();
+
     return verified;
+}
+
+function applyRoleVisibility(role) {
+    document.querySelectorAll('[data-admin-only="true"]').forEach(function (el) {
+        if (role !== 'admin') {
+            el.classList.add('hidden');
+        } else {
+            el.classList.remove('hidden');
+        }
+    });
+}
+
+function renderAdminSidebar(profile) {
+    var sidebar = document.getElementById('sidebar');
+    if (!sidebar) return;
+    var ariaLabel = sidebar.getAttribute('aria-label');
+    if (ariaLabel !== 'Admin Navigation' && ariaLabel !== 'Staff Navigation') return;
+
+    var currentPath = window.location.pathname.replace(/\/$/, '');
+    var role = profile && profile.role ? String(profile.role).trim().toLowerCase() : '';
+    var dashboardHref = role === 'staff' ? '/staff/dashboard' : '/admin/dashboard';
+
+    var headerLogo = sidebar.querySelector('.sidebar-header .logo');
+    if (headerLogo) {
+        headerLogo.setAttribute('href', dashboardHref);
+    }
+
+    var navGroups = [
+        {
+            label: 'Overview',
+            items: [
+                { href: dashboardHref, icon: 'fa-gauge-high', text: 'Dashboard' },
+                { href: '/admin/reports', icon: 'fa-chart-column', text: 'Reports & Analytics' }
+            ]
+        },
+        {
+            label: 'Admissions & Center',
+            items: [
+                { href: '/admin/branches', icon: 'fa-building', text: 'Branches', adminOnly: true },
+                { href: '/admin/enquiries', icon: 'fa-inbox', text: 'Enquiries' },
+                { href: '/admin/students', icon: 'fa-users', text: 'Students' },
+                { href: '/admin/fees', icon: 'fa-indian-rupee-sign', text: 'Fees & Receipts' }
+            ]
+        },
+        {
+            label: 'Academics & Career',
+            items: [
+                { href: '/admin/courses', icon: 'fa-book', text: 'Courses' },
+                { href: '/admin/batches', icon: 'fa-layer-group', text: 'Batches' },
+                { href: '/admin/attendance', icon: 'fa-clipboard-check', text: 'Attendance' },
+                { href: '/admin/aptitude', icon: 'fa-brain', text: 'Aptitude' },
+                { href: '/admin/exams', icon: 'fa-file-pen', text: 'Exams & Results' },
+                { href: '/admin/placements', icon: 'fa-briefcase', text: 'Placements' }
+            ]
+        },
+        {
+            label: 'Administration',
+            items: [
+                { href: '/admin/staff', icon: 'fa-user-tie', text: 'HR & Staff', adminOnly: true },
+                { href: '/admin/inventory', icon: 'fa-boxes-stacked', text: 'Inventory' }
+            ]
+        }
+    ];
+
+    var navEl = sidebar.querySelector('.sidebar-nav');
+    if (!navEl) return;
+
+    var html = '';
+    navGroups.forEach(function (group) {
+        html += '<div class="sidebar-label">' + group.label + '</div>';
+        group.items.forEach(function (item) {
+            if (item.adminOnly && role !== 'admin') return;
+            var isActive = currentPath === item.href || currentPath === item.href + '.html';
+            html += '<a href="' + item.href + '" class="sidebar-link' + (isActive ? ' active' : '') + '">' +
+                '<i class="fa-solid ' + item.icon + '"></i>' +
+                '<span>' + item.text + '</span>' +
+                '</a>';
+        });
+    });
+
+    navEl.innerHTML = html;
 }
 
 // ---- UI Helpers for Auth Pages ----
@@ -412,16 +529,21 @@ async function handleOAuthCallbackIfPresent() {
             throw new Error('Could not verify Google login session. Please try again.');
         }
 
+        var expectedOAuthRole = sessionStorage.getItem('st_oauth_role') || null;
+        sessionStorage.removeItem('st_oauth_role');
+
         var resp = await fetch(AUTH_API + '/oauth-session', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + session.access_token
-            }
+            },
+            body: JSON.stringify({ expected_role: expectedOAuthRole })
         });
 
         var data = await resp.json();
         if (!resp.ok) {
+            try { await client.auth.signOut(); } catch (e) { /* ignore */ }
             throw new Error(data.error || 'Failed to complete Google sign-in.');
         }
 
@@ -469,8 +591,54 @@ document.addEventListener('DOMContentLoaded', async function () {
         var authHeading = document.getElementById('authHeading');
         var authSubheading = document.getElementById('authSubheading');
         var oauthSection = document.getElementById('oauthSection');
+        var authTabs = document.getElementById('authTabs');
+        var roleSelector = document.getElementById('roleSelector');
+        var roleNotice = document.getElementById('roleNotice');
         var tabSignIn = document.getElementById('tabSignIn');
         var tabSignUp = document.getElementById('tabSignUp');
+        var selectedLoginRole = 'student';
+
+        function updateRoleHeading() {
+            if (!authHeading || !authSubheading) return;
+            if (selectedLoginRole === 'admin') {
+                authHeading.textContent = 'Admin Login';
+                authSubheading.textContent = 'Sign in to access full Streamline Tech ERP controls';
+            } else if (selectedLoginRole === 'staff') {
+                authHeading.textContent = 'Staff Login';
+                authSubheading.textContent = 'Sign in to access your Streamline Tech Staff Portal';
+            } else {
+                authHeading.textContent = 'Student Sign In';
+                authSubheading.textContent = 'Sign in to access your Streamline Tech Student Portal';
+            }
+        }
+
+        function setSelectedRole(role) {
+            selectedLoginRole = ['student', 'staff', 'admin'].indexOf(role) !== -1 ? role : 'student';
+            if (roleSelector) {
+                roleSelector.querySelectorAll('.role-btn').forEach(function (btn) {
+                    var active = btn.dataset.role === selectedLoginRole;
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+                });
+            }
+
+            if (selectedLoginRole === 'student') {
+                if (tabSignUp) tabSignUp.classList.remove('hidden');
+                if (authTabs) authTabs.style.gridTemplateColumns = '1fr 1fr';
+                if (roleNotice) roleNotice.classList.remove('visible');
+            } else {
+                if (tabSignUp) tabSignUp.classList.add('hidden');
+                if (authTabs) authTabs.style.gridTemplateColumns = '1fr';
+                if (roleNotice) roleNotice.classList.add('visible');
+                // Ensure Admin/Staff cannot stay on Sign Up form
+                if (!signupForm.classList.contains('hidden')) {
+                    switchAuthMode('signin');
+                }
+            }
+            if (loginForm && !loginForm.classList.contains('hidden')) {
+                updateRoleHeading();
+            }
+        }
 
         function switchAuthMode(mode) {
             clearAuthMessages();
@@ -479,8 +647,13 @@ document.addEventListener('DOMContentLoaded', async function () {
             if (forgotForm) forgotForm.classList.add('hidden');
 
             if (mode === 'signup') {
+                if (selectedLoginRole !== 'student') {
+                    setSelectedRole('student');
+                }
                 signupForm.classList.remove('hidden');
                 if (oauthSection) oauthSection.classList.remove('hidden');
+                if (roleSelector) roleSelector.classList.add('hidden');
+                if (roleNotice) roleNotice.classList.remove('visible');
                 if (authContainer) authContainer.classList.add('signup-mode');
                 if (authHeading) authHeading.textContent = 'Create Student Account';
                 if (authSubheading) authSubheading.textContent = 'Register to join Streamline Tech training programs';
@@ -491,21 +664,37 @@ document.addEventListener('DOMContentLoaded', async function () {
             } else if (mode === 'forgot') {
                 if (forgotForm) forgotForm.classList.remove('hidden');
                 if (oauthSection) oauthSection.classList.add('hidden');
+                if (roleSelector) roleSelector.classList.add('hidden');
+                if (roleNotice) roleNotice.classList.remove('visible');
                 if (authContainer) authContainer.classList.remove('signup-mode');
                 if (authHeading) authHeading.textContent = 'Reset Password';
                 if (authSubheading) authSubheading.textContent = 'Enter your email to receive reset instructions';
             } else {
                 loginForm.classList.remove('hidden');
                 if (oauthSection) oauthSection.classList.remove('hidden');
+                if (roleSelector) roleSelector.classList.remove('hidden');
+                if (roleNotice) {
+                    if (selectedLoginRole === 'student') roleNotice.classList.remove('visible');
+                    else roleNotice.classList.add('visible');
+                }
                 if (authContainer) authContainer.classList.remove('signup-mode');
-                if (authHeading) authHeading.textContent = 'Welcome back';
-                if (authSubheading) authSubheading.textContent = 'Sign in to access your Streamline Tech portal';
+                updateRoleHeading();
                 tabSignIn.classList.add('active');
                 tabSignUp.classList.remove('active');
                 tabSignIn.setAttribute('aria-selected', 'true');
                 tabSignUp.setAttribute('aria-selected', 'false');
             }
         }
+
+        if (roleSelector) {
+            roleSelector.querySelectorAll('.role-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    clearAuthMessages();
+                    setSelectedRole(this.dataset.role);
+                });
+            });
+        }
+        setSelectedRole('student');
 
         // Check URL query ?mode=signup
         var urlParams = new URLSearchParams(window.location.search);
@@ -535,6 +724,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                         throw new Error('Google sign-in is temporarily unavailable. Please use email/password or try again shortly.');
                     }
                     var redirectTo = window.location.origin + '/login';
+                    sessionStorage.setItem('st_oauth_role', selectedLoginRole);
                     var res = await client.auth.signInWithOAuth({
                         provider: 'google',
                         options: {
@@ -570,7 +760,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             submitBtn.disabled = true;
 
             try {
-                var data = await login(email, password, remember);
+                var data = await login(email, password, remember, selectedLoginRole);
                 redirectAfterAuth(data);
             } catch (err) {
                 setAuthLoading(false);

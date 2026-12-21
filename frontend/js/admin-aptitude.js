@@ -1,12 +1,12 @@
 /* ============================================
    Admin Aptitude Progress – JavaScript
-   Track and update student aptitude lectures
+   Track and update student aptitude lectures (aligned with aptitude.html IDs)
    ============================================ */
 
 var aptitudeData = [];
 
 document.addEventListener('DOMContentLoaded', async function () {
-    var user = await protectRoute('admin');
+    var user = await protectRoute(['admin', 'staff']);
     if (!user) return;
 
     await loadAptitudeProgress();
@@ -60,7 +60,8 @@ function renderAptitudeTable() {
     if (searchVal) {
         filtered = aptitudeData.filter(function (a) {
             return (a.students && a.students.full_name && a.students.full_name.toLowerCase().indexOf(searchVal) !== -1) ||
-                (a.students && a.students.email && a.students.email.toLowerCase().indexOf(searchVal) !== -1);
+                (a.students && a.students.email && a.students.email.toLowerCase().indexOf(searchVal) !== -1) ||
+                (a.students && a.students.batches && a.students.batches.name.toLowerCase().indexOf(searchVal) !== -1);
         });
     }
 
@@ -74,9 +75,9 @@ function renderAptitudeTable() {
         var percentage = a.total_lectures > 0 ? Math.round((a.completed_lectures / a.total_lectures) * 100) : 0;
 
         return '<tr>' +
-            '<td><strong>' + (a.students ? a.students.full_name : '—') + '</strong></td>' +
-            '<td>' + (a.students ? a.students.email : '—') + '</td>' +
-            '<td>' + (a.students && a.students.batches ? a.students.batches.name : '—') + '</td>' +
+            '<td><strong>' + escapeHtml(a.students ? a.students.full_name : '—') + '</strong></td>' +
+            '<td>' + escapeHtml(a.students ? a.students.email : '—') + '</td>' +
+            '<td>' + escapeHtml(a.students && a.students.batches ? a.students.batches.name : '—') + '</td>' +
             '<td>' + a.total_lectures + '</td>' +
             '<td>' + a.completed_lectures + '</td>' +
             '<td>' + remaining + '</td>' +
@@ -84,6 +85,12 @@ function renderAptitudeTable() {
             '<td><button class="btn btn-sm btn-secondary" onclick="editAptitude(\'' + a.student_id + '\')"><i class="fa-solid fa-pen"></i></button></td>' +
             '</tr>';
     }).join('');
+}
+
+function closeAptitudeModals() {
+    document.querySelectorAll('.modal-overlay').forEach(function (m) {
+        m.classList.remove('active');
+    });
 }
 
 function setupAptitudeEvents() {
@@ -100,17 +107,13 @@ function setupAptitudeEvents() {
         });
     }
 
-    document.querySelectorAll('.modal-close, [data-dismiss="modal"]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            document.querySelectorAll('.modal-overlay').forEach(function (m) {
-                m.classList.remove('active');
-            });
-        });
+    document.querySelectorAll('.modal-close, [data-dismiss="modal"], #cancelAptitudeModal').forEach(function (btn) {
+        btn.addEventListener('click', closeAptitudeModals);
     });
 
     document.querySelectorAll('.modal-overlay').forEach(function (overlay) {
         overlay.addEventListener('click', function (e) {
-            if (e.target === overlay) overlay.classList.remove('active');
+            if (e.target === overlay) closeAptitudeModals();
         });
     });
 }
@@ -120,11 +123,11 @@ function editAptitude(studentId) {
     if (!record) return;
 
     var modal = document.getElementById('aptitudeModal');
-    var nameEl = document.getElementById('aptStudentName');
-    var totalInput = document.getElementById('aptTotalInput');
-    var completedInput = document.getElementById('aptCompletedInput');
-    var notesInput = document.getElementById('aptNotesInput');
-    var idInput = document.getElementById('aptStudentId');
+    var nameEl = document.getElementById('editStudentName');
+    var totalInput = document.getElementById('editTotalLectures');
+    var completedInput = document.getElementById('editCompletedLectures');
+    var notesInput = document.getElementById('editAptitudeNotes');
+    var idInput = document.getElementById('editStudentId');
 
     if (nameEl) nameEl.textContent = record.students ? record.students.full_name : '';
     if (totalInput) totalInput.value = record.total_lectures;
@@ -136,13 +139,13 @@ function editAptitude(studentId) {
 }
 
 async function saveAptitude() {
-    var studentId = document.getElementById('aptStudentId').value;
-    var totalInput = document.getElementById('aptTotalInput');
-    var completedInput = document.getElementById('aptCompletedInput');
-    var notesInput = document.getElementById('aptNotesInput');
+    var studentId = document.getElementById('editStudentId').value;
+    var totalInput = document.getElementById('editTotalLectures');
+    var completedInput = document.getElementById('editCompletedLectures');
+    var notesInput = document.getElementById('editAptitudeNotes');
 
-    var total = parseInt(totalInput.value) || 0;
-    var completed = parseInt(completedInput.value) || 0;
+    var total = parseInt(totalInput.value, 10) || 0;
+    var completed = parseInt(completedInput.value, 10) || 0;
 
     if (completed > total) {
         showToast('Completed cannot exceed total lectures', 'error');
@@ -159,9 +162,7 @@ async function saveAptitude() {
             }
         });
         showToast('Aptitude progress updated', 'success');
-        document.querySelectorAll('.modal-overlay').forEach(function (m) {
-            m.classList.remove('active');
-        });
+        closeAptitudeModals();
         await loadAptitudeProgress();
     } catch (err) {
         showToast(err.message || 'Failed to update', 'error');

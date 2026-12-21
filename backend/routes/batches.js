@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const supabase = require('../config/supabase');
-const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { authMiddleware, adminOnly, staffOrAdmin } = require('../middleware/auth');
 
 // Get all batches (with optional filters)
 router.get('/', authMiddleware, async (req, res) => {
@@ -50,7 +50,7 @@ router.get('/:id', authMiddleware, async (req, res) => {
 });
 
 // Create batch (admin only)
-router.post('/', authMiddleware, adminOnly, async (req, res) => {
+router.post('/', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
         const { name, course_id, center_id, start_date, end_date, timing, max_students } = req.body;
         if (!name || !course_id || !center_id || !start_date) {
@@ -71,7 +71,7 @@ router.post('/', authMiddleware, adminOnly, async (req, res) => {
 });
 
 // Update batch (admin only)
-router.put('/:id', authMiddleware, adminOnly, async (req, res) => {
+router.put('/:id', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
         const { name, course_id, center_id, start_date, end_date, timing, max_students, is_active } = req.body;
 

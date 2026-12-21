@@ -1,7 +1,7 @@
 /* ============================================
    Streamline Tech – Main JavaScript
    Navigation, mobile menu, scroll effects,
-   contact form, and shared utilities
+   and shared ERP utilities
    ============================================ */
 
 // ---- API Configuration ----
@@ -25,7 +25,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 : '<i class="fa-solid fa-bars"></i>';
         });
 
-        // Close on link click
         mobileNav.querySelectorAll('a').forEach(function (link) {
             link.addEventListener('click', function () {
                 mobileNav.classList.remove('active');
@@ -42,45 +41,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 header.classList.add('scrolled');
             } else {
                 header.classList.remove('scrolled');
-            }
-        });
-    }
-
-    // ---- Contact Form ----
-    const contactForm = document.getElementById('contactForm');
-    if (contactForm) {
-        contactForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const name = contactForm.querySelector('[name="name"]');
-            const email = contactForm.querySelector('[name="email"]');
-            const message = contactForm.querySelector('[name="message"]');
-
-            let valid = true;
-
-            if (!name.value.trim()) {
-                showFieldError(name, 'Name is required');
-                valid = false;
-            } else {
-                clearFieldError(name);
-            }
-
-            if (!email.value.trim() || !isValidEmail(email.value)) {
-                showFieldError(email, 'Valid email is required');
-                valid = false;
-            } else {
-                clearFieldError(email);
-            }
-
-            if (!message.value.trim()) {
-                showFieldError(message, 'Message is required');
-                valid = false;
-            } else {
-                clearFieldError(message);
-            }
-
-            if (valid) {
-                showToast('Message sent successfully! We will get back to you soon.', 'success');
-                contactForm.reset();
             }
         });
     }
@@ -107,7 +67,7 @@ function showToast(message, type) {
     toast.className = 'toast toast-' + type;
     toast.innerHTML =
         '<i class="fa-solid ' + (icons[type] || icons.info) + '"></i>' +
-        '<span>' + message + '</span>' +
+        '<span>' + escapeHtml(message) + '</span>' +
         '<button class="toast-close" onclick="this.parentElement.remove()">' +
         '<i class="fa-solid fa-xmark"></i></button>';
 
@@ -117,6 +77,22 @@ function showToast(message, type) {
         toast.style.animation = 'toastOut 0.3s ease forwards';
         setTimeout(function () { toast.remove(); }, 300);
     }, 4000);
+}
+
+// ---- Security / Formatting Helpers ----
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function formatCurrency(amount) {
+    var num = Number(amount || 0);
+    return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
 
 // ---- Form Validation Helpers ----
@@ -161,7 +137,7 @@ async function apiRequest(endpoint, options) {
     }
 
     var response = await fetch(API_BASE + endpoint, config);
-    var data = await response.json();
+    var data = await response.json().catch(function () { return {}; });
 
     if (!response.ok) {
         throw new Error(data.error || 'Request failed');
@@ -174,6 +150,7 @@ async function apiRequest(endpoint, options) {
 function formatDate(dateStr) {
     if (!dateStr) return '—';
     var d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '—';
     return d.toLocaleDateString('en-IN', {
         day: 'numeric',
         month: 'short',

@@ -12,6 +12,12 @@ const announcementRoutes = require('./routes/announcements');
 const dashboardRoutes = require('./routes/dashboard');
 const authRoutes = require('./routes/auth');
 const centerRoutes = require('./routes/centers');
+const enquiryRoutes = require('./routes/enquiries');
+const feeRoutes = require('./routes/fees');
+const examRoutes = require('./routes/exams');
+const placementRoutes = require('./routes/placements');
+const staffRoutes = require('./routes/staff');
+const inventoryRoutes = require('./routes/inventory');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -64,6 +70,12 @@ app.use('/api/aptitude', aptitudeRoutes);
 app.use('/api/announcements', announcementRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/centers', centerRoutes);
+app.use('/api/enquiries', enquiryRoutes);
+app.use('/api/fees', feeRoutes);
+app.use('/api/exams', examRoutes);
+app.use('/api/placements', placementRoutes);
+app.use('/api/staff', staffRoutes);
+app.use('/api/inventory', inventoryRoutes);
 
 // Serve frontend pages
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, '..', 'frontend', 'index.html')));
@@ -88,6 +100,15 @@ app.get('/student/*', (req, res) => {
     const filePath = path.join(__dirname, '..', 'frontend', 'student', `${page}.html`);
     res.sendFile(filePath, (err) => {
         if (err) res.sendFile(path.join(__dirname, '..', 'frontend', 'student', 'dashboard.html'));
+    });
+});
+
+// Staff pages
+app.get('/staff/*', (req, res) => {
+    const page = req.params[0] || 'dashboard';
+    const filePath = path.join(__dirname, '..', 'frontend', 'staff', `${page}.html`);
+    res.sendFile(filePath, (err) => {
+        if (err) res.sendFile(path.join(__dirname, '..', 'frontend', 'staff', 'dashboard.html'));
     });
 });
 

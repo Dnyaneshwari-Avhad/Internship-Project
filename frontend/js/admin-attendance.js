@@ -1,6 +1,6 @@
 /* ============================================
    Admin Attendance – JavaScript
-   Mark and view attendance records
+   Mark and view attendance records (aligned with attendance.html IDs)
    ============================================ */
 
 var attendanceBatches = [];
@@ -8,16 +8,17 @@ var attendanceCenters = [];
 var attendanceStudents = [];
 
 document.addEventListener('DOMContentLoaded', async function () {
-    var user = await protectRoute('admin');
+    var user = await protectRoute(['admin', 'staff']);
     if (!user) return;
+
+    var dateInput = document.getElementById('attendanceDate');
+    if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+    }
 
     await loadAttendanceDropdowns();
     loadAttendanceRecords();
     setupAttendanceEvents();
-
-    // Set default date to today
-    var dateInput = document.getElementById('attendanceDate');
-    if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
 });
 
 async function loadAttendanceDropdowns() {
@@ -30,8 +31,8 @@ async function loadAttendanceDropdowns() {
         attendanceCenters = results[1];
 
         populateAttendanceSelect('attendanceBatch', attendanceBatches, 'Select Batch');
-        populateAttendanceSelect('attendanceCenter', attendanceCenters, 'Select Center');
-        populateAttendanceSelect('recordBatch', attendanceBatches, 'All Batches');
+        populateAttendanceSelect('attendanceCenter', attendanceCenters, 'All Centers');
+        populateAttendanceSelect('recordsBatchFilter', attendanceBatches, 'All Batches');
     } catch (err) {
         console.error('Failed to load attendance dropdowns:', err);
     }
@@ -60,12 +61,23 @@ function setupAttendanceEvents() {
         saveBtn.addEventListener('click', saveAttendance);
     }
 
-    var recordDate = document.getElementById('recordDate');
+    var centerSelect = document.getElementById('attendanceCenter');
+    if (centerSelect) {
+        centerSelect.addEventListener('change', function () {
+            var centerId = this.value;
+            var filteredBatches = centerId
+                ? attendanceBatches.filter(function (b) { return b.center_id === centerId; })
+                : attendanceBatches;
+            populateAttendanceSelect('attendanceBatch', filteredBatches, 'Select Batch');
+        });
+    }
+
+    var recordDate = document.getElementById('recordsDateFilter');
     if (recordDate) {
         recordDate.addEventListener('change', loadAttendanceRecords);
     }
 
-    var recordBatch = document.getElementById('recordBatch');
+    var recordBatch = document.getElementById('recordsBatchFilter');
     if (recordBatch) {
         recordBatch.addEventListener('change', loadAttendanceRecords);
     }
@@ -93,6 +105,7 @@ async function loadStudentsForAttendance() {
         if (attendanceStudents.length === 0) {
             tbody.innerHTML = '<tr><td colspan="3" class="table-empty"><i class="fa-solid fa-user-slash"></i><br>No students in this batch</td></tr>';
             if (saveBtn) saveBtn.classList.add('hidden');
+            updateMarkSummary();
             return;
         }
 
@@ -103,13 +116,15 @@ async function loadStudentsForAttendance() {
             var absentActive = s.attendance_status === 'absent' ? ' absent' : '';
 
             return '<tr data-student-id="' + s.id + '">' +
-                '<td><strong>' + s.full_name + '</strong></td>' +
-                '<td>' + s.email + '</td>' +
+                '<td><strong>' + escapeHtml(s.full_name) + '</strong></td>' +
+                '<td>' + escapeHtml(s.email) + '</td>' +
                 '<td><div class="attendance-toggle">' +
-                '<button class="att-btn' + presentActive + '" data-status="present" onclick="toggleAttendance(this)">Present</button>' +
-                '<button class="att-btn' + absentActive + '" data-status="absent" onclick="toggleAttendance(this)">Absent</button>' +
+                '<button type="button" class="att-btn' + presentActive + '" data-status="present" onclick="toggleAttendance(this)">Present</button>' +
+                '<button type="button" class="att-btn' + absentActive + '" data-status="absent" onclick="toggleAttendance(this)">Absent</button>' +
                 '</div></td></tr>';
         }).join('');
+
+        updateMarkSummary();
     } catch (err) {
         showToast('Failed to load students', 'error');
     }
@@ -121,6 +136,20 @@ function toggleAttendance(btn) {
         b.classList.remove('present', 'absent');
     });
     btn.classList.add(btn.dataset.status);
+    updateMarkSummary();
+}
+
+function updateMarkSummary() {
+    var el = document.getElementById('markAttendanceSummary');
+    if (!el) return;
+    var rows = document.querySelectorAll('#markAttendanceBody tr[data-student-id]');
+    var presentCount = document.querySelectorAll('#markAttendanceBody .att-btn.present').length;
+    var absentCount = document.querySelectorAll('#markAttendanceBody .att-btn.absent').length;
+    if (rows.length === 0) {
+        el.textContent = '';
+        return;
+    }
+    el.textContent = 'Total: ' + rows.length + ' | Present: ' + presentCount + ' | Absent: ' + absentCount;
 }
 
 // ---- Save Attendance ----
@@ -161,8 +190,8 @@ async function saveAttendance() {
 async function loadAttendanceRecords() {
     try {
         var params = [];
-        var recordDate = document.getElementById('recordDate');
-        var recordBatch = document.getElementById('recordBatch');
+        var recordDate = document.getElementById('recordsDateFilter');
+        var recordBatch = document.getElementById('recordsBatchFilter');
 
         if (recordDate && recordDate.value) params.push('date=' + recordDate.value);
         if (recordBatch && recordBatch.value) params.push('batch_id=' + recordBatch.value);
@@ -184,8 +213,8 @@ async function loadAttendanceRecords() {
                 : '<span class="badge badge-danger">Absent</span>';
             return '<tr>' +
                 '<td>' + formatDate(r.date) + '</td>' +
-                '<td>' + (r.students ? r.students.full_name : '—') + '</td>' +
-                '<td>' + (r.students && r.students.training_centers ? r.students.training_centers.name : '—') + '</td>' +
+                '<td>' + escapeHtml(r.students ? r.students.full_name : '—') + '</td>' +
+                '<td>' + escapeHtml(r.students && r.students.training_centers ? r.students.training_centers.name : '—') + '</td>' +
                 '<td>' + statusBadge + '</td>' +
                 '<td>' + formatDate(r.created_at) + '</td>' +
                 '</tr>';
@@ -194,3 +223,5 @@ async function loadAttendanceRecords() {
         console.error('Failed to load attendance records:', err);
     }
 }
+
+window.toggleAttendance = toggleAttendance;

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -261,6 +261,15 @@
                             >
                         </div>
                     </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="studentStatus">Status</label>
+                        <select id="studentStatus" name="status" class="form-select">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="modal-footer">
@@ -298,39 +307,6 @@
 
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-    <script>
-        (function () {
-            const getMeta = (name) => {
-                const el = document.querySelector('meta[name="' + name + '"]');
-                return el ? el.getAttribute('content') || '' : '';
-            };
-
-            const env = (typeof window !== 'undefined' && window.__ENV__) ? window.__ENV__ : {};
-            window.APP_CONFIG = Object.freeze({
-                SUPABASE_URL: env.SUPABASE_URL || getMeta('supabase-url'),
-                SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || getMeta('supabase-anon-key')
-            });
-
-            const sidebar = document.getElementById('sidebar');
-            const sidebarOverlay = document.getElementById('sidebarOverlay');
-            const sidebarToggle = document.getElementById('sidebarToggle');
-            const sidebarClose = document.getElementById('sidebarClose');
-
-            const closeSidebar = () => {
-                if (sidebar) sidebar.classList.remove('open');
-                if (sidebarOverlay) sidebarOverlay.classList.remove('active');
-            };
-
-            if (sidebarToggle && sidebar) {
-                sidebarToggle.addEventListener('click', () => {
-                    sidebar.classList.add('open');
-                    if (sidebarOverlay) sidebarOverlay.classList.add('active');
-                });
-            }
-            if (sidebarClose) sidebarClose.addEventListener('click', closeSidebar);
-            if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
-        })();
-    </script>
     <script src="/js/config.js"></script>
     <script src="/js/main.js"></script>
     <script src="/js/auth.js"></script>

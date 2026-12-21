@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const supabase = require('../config/supabase');
-const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { authMiddleware, staffOrAdmin } = require('../middleware/auth');
 
 // Get all aptitude progress (with optional filters)
 router.get('/', authMiddleware, async (req, res) => {
@@ -65,7 +65,7 @@ router.get('/:studentId', authMiddleware, async (req, res) => {
 });
 
 // Update aptitude progress (admin only)
-router.put('/:studentId', authMiddleware, adminOnly, async (req, res) => {
+router.put('/:studentId', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
         const { total_lectures, completed_lectures, notes } = req.body;
 
@@ -89,7 +89,7 @@ router.put('/:studentId', authMiddleware, adminOnly, async (req, res) => {
 });
 
 // Bulk update aptitude progress (admin only)
-router.post('/bulk-update', authMiddleware, adminOnly, async (req, res) => {
+router.post('/bulk-update', authMiddleware, staffOrAdmin, async (req, res) => {
     try {
         const { updates } = req.body; // Array of { student_id, completed_lectures }
         if (!updates || !Array.isArray(updates)) {

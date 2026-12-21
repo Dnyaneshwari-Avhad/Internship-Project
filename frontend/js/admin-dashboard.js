@@ -4,7 +4,7 @@
    ============================================ */
 
 document.addEventListener('DOMContentLoaded', async function () {
-    // Protect route – admin only
+    // Protect route – strictly admin only (staff has /staff/dashboard)
     var user = await protectRoute('admin');
     if (!user) return;
 

@@ -1,15 +1,17 @@
 /* ============================================
    Admin Batches Management – JavaScript
-   CRUD operations for batches
+   CRUD operations for batches (aligned with batches.html IDs)
    ============================================ */
 
 var adminBatchesData = [];
 var batchCoursesData = [];
 var batchCentersData = [];
+var batchUserRole = 'admin';
 
 document.addEventListener('DOMContentLoaded', async function () {
-    var user = await protectRoute('admin');
+    var user = await protectRoute(['admin', 'staff']);
     if (!user) return;
+    batchUserRole = user.profile.role;
 
     await loadBatchDropdowns();
     await loadAdminBatches();
@@ -25,8 +27,8 @@ async function loadBatchDropdowns() {
         batchCoursesData = results[0];
         batchCentersData = results[1];
 
-        populateBatchSelect('batchFilterCourse', batchCoursesData, 'All Courses');
-        populateBatchSelect('batchFilterCenter', batchCentersData, 'All Centers');
+        populateBatchSelect('courseFilter', batchCoursesData, 'All Courses');
+        populateBatchSelect('centerFilter', batchCentersData, 'All Centers');
         populateBatchSelect('batchCourse', batchCoursesData, 'Select Course');
         populateBatchSelect('batchCenter', batchCentersData, 'Select Center');
     } catch (err) {
@@ -49,8 +51,8 @@ function populateBatchSelect(id, data, placeholder) {
 async function loadAdminBatches() {
     try {
         var params = [];
-        var courseFilter = document.getElementById('batchFilterCourse');
-        var centerFilter = document.getElementById('batchFilterCenter');
+        var courseFilter = document.getElementById('courseFilter');
+        var centerFilter = document.getElementById('centerFilter');
 
         if (courseFilter && courseFilter.value) params.push('course_id=' + courseFilter.value);
         if (centerFilter && centerFilter.value) params.push('center_id=' + centerFilter.value);
@@ -74,24 +76,33 @@ function renderBatchesTable() {
     }
 
     tbody.innerHTML = adminBatchesData.map(function (b) {
-        var statusBadge = b.is_active
+        var statusBadge = b.is_active !== false
             ? '<span class="badge badge-success">Active</span>'
             : '<span class="badge badge-warning">Inactive</span>';
+        var deleteBtn = batchUserRole === 'admin'
+            ? '<button class="btn btn-sm btn-danger" onclick="deleteBatch(\'' + b.id + '\')"><i class="fa-solid fa-trash"></i></button>'
+            : '';
 
         return '<tr>' +
-            '<td><strong>' + b.name + '</strong></td>' +
-            '<td>' + (b.courses ? b.courses.name : '—') + '</td>' +
-            '<td>' + (b.training_centers ? b.training_centers.name : '—') + '</td>' +
+            '<td><strong>' + escapeHtml(b.name) + '</strong></td>' +
+            '<td>' + escapeHtml(b.courses ? b.courses.name : '—') + '</td>' +
+            '<td>' + escapeHtml(b.training_centers ? b.training_centers.name : '—') + '</td>' +
             '<td>' + formatDate(b.start_date) + '</td>' +
             '<td>' + formatDate(b.end_date) + '</td>' +
-            '<td>' + (b.timing || '—') + '</td>' +
-            '<td>' + (b.max_students || '—') + '</td>' +
+            '<td>' + escapeHtml(b.timing || '—') + '</td>' +
+            '<td>' + escapeHtml(b.max_students || '—') + '</td>' +
             '<td>' + statusBadge + '</td>' +
             '<td><div class="flex gap-sm">' +
             '<button class="btn btn-sm btn-secondary" onclick="editBatch(\'' + b.id + '\')"><i class="fa-solid fa-pen"></i></button>' +
-            '<button class="btn btn-sm btn-danger" onclick="deleteBatch(\'' + b.id + '\')"><i class="fa-solid fa-trash"></i></button>' +
+            deleteBtn +
             '</div></td></tr>';
     }).join('');
+}
+
+function closeBatchModals() {
+    document.querySelectorAll('.modal-overlay').forEach(function (m) {
+        m.classList.remove('active');
+    });
 }
 
 function setupBatchEvents() {
@@ -100,7 +111,7 @@ function setupBatchEvents() {
         addBtn.addEventListener('click', function () { openBatchModal(); });
     }
 
-    ['batchFilterCourse', 'batchFilterCenter'].forEach(function (id) {
+    ['courseFilter', 'centerFilter'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.addEventListener('change', loadAdminBatches);
     });
@@ -113,17 +124,13 @@ function setupBatchEvents() {
         });
     }
 
-    document.querySelectorAll('.modal-close, [data-dismiss="modal"]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            document.querySelectorAll('.modal-overlay').forEach(function (m) {
-                m.classList.remove('active');
-            });
-        });
+    document.querySelectorAll('.modal-close, [data-dismiss="modal"], #cancelBatchModal').forEach(function (btn) {
+        btn.addEventListener('click', closeBatchModals);
     });
 
     document.querySelectorAll('.modal-overlay').forEach(function (overlay) {
         overlay.addEventListener('click', function (e) {
-            if (e.target === overlay) overlay.classList.remove('active');
+            if (e.target === overlay) closeBatchModals();
         });
     });
 }
@@ -170,7 +177,7 @@ async function saveBatch() {
         start_date: form.querySelector('[name="start_date"]').value || null,
         end_date: form.querySelector('[name="end_date"]').value || null,
         timing: form.querySelector('[name="timing"]').value.trim() || null,
-        max_students: parseInt(form.querySelector('[name="max_students"]').value) || null
+        max_students: parseInt(form.querySelector('[name="max_students"]').value, 10) || null
     };
 
     if (!body.name || !body.course_id || !body.center_id || !body.start_date) {
@@ -186,9 +193,7 @@ async function saveBatch() {
             await apiRequest('/batches', { method: 'POST', body: body });
             showToast('Batch added successfully', 'success');
         }
-        document.querySelectorAll('.modal-overlay').forEach(function (m) {
-            m.classList.remove('active');
-        });
+        closeBatchModals();
         await loadAdminBatches();
     } catch (err) {
         showToast(err.message || 'Failed to save batch', 'error');
